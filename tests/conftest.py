@@ -11,6 +11,7 @@ import os
 # ВАЖНО: задаём URL БД до импорта app.database (он читает env при импорте)
 os.environ["DATABASE_URL"] = "sqlite://"
 
+import allure
 from datetime import datetime, timedelta
 
 import pytest
@@ -90,5 +91,12 @@ def client():
     db = TestingSessionLocal()
     _seed(db)
     db.close()
+    with allure.step("Подготовка: создание тестовой БД (in-memory SQLite)"):
+        pass
     with TestClient(app) as test_client:
         yield test_client
+
+
+# Окружение для отчёта Allure (environment.properties)
+allure.attach("SQLite (in-memory) — те же данные, что в data.sql", "Database")
+allure.attach("FastAPI TestClient", "API client")
